@@ -4,12 +4,12 @@
 
 <h1>better-oss</h1>
 
-<h3>A Claude Code plugin for reliable open source contributions</h3>
+<h2>The Claude Code plugin for reliable open source contributions for any language!</h2>
 
 <p>
-Find, claim, plan and ship a pull request to someone else's repository,<br>
+Find, claim, plan and ship a pull request to someone else's repository with confidence,<br>
 and hold every draft to a written rubric before it goes out.<br>
-<b>It grades and drafts. You post every word yourself.</b>
+<b>It grades and drafts. Keeping developers in the loop. You post every word yourself.</b>
 </p>
 
 <p>
@@ -33,6 +33,11 @@ and hold every draft to a written rubric before it goes out.<br>
 
 </div>
 
+> [!NOTE]
+> better-oss is an independent open-source project. It is not affiliated with,
+> endorsed by or sponsored by Anthropic. Claude and Claude Code are named only
+> to describe the tool it plugs into.
+
 <table align="center">
 <tr>
 <td align="center" width="33%"><h3>🔎 Find</h3>Pick an issue that is free, small and worth your time.</td>
@@ -41,12 +46,8 @@ and hold every draft to a written rubric before it goes out.<br>
 </tr>
 </table>
 
-> [!NOTE]
-> better-oss is an independent open-source project. It is not affiliated with,
-> endorsed by or sponsored by Anthropic. Claude and Claude Code are named only
-> to describe the tool it plugs into.
 
-## Why better-oss
+## Why better-oss?
 
 Contributing to a stranger's repo goes wrong in predictable ways: an issue
 someone already claimed, a "repro" nobody can rerun, a plan that wanders, a PR
@@ -69,7 +70,9 @@ post every word yourself.**
 
 </div>
 
-**Who it is for.** Anyone sending a pull request to a project they do not
+**Who it is for.** 
+
+Anyone sending a pull request to a project they do not
 maintain: first-time contributors who want a checked path through the unwritten
 rules, and experienced contributors who want the same checks to run every time.
 It works with any language, because the grading is about the contribution
@@ -84,7 +87,7 @@ flowchart LR
   SG[/ship-gate hook: before gh pr create/] -.-> PR
 ```
 
-## What is in it
+## What it DOES:
 
 | Piece | What it does |
 |---|---|
@@ -97,7 +100,7 @@ flowchart LR
 | 🚦 **ship-gate** (hook) | Before `gh pr create`: runs your repo's checks, then `pr-precheck`; blocks the PR if either fails. |
 | 👀 **pr-monitor** | Reads your open PR (read-only) and drafts your next move: a review reply, a rebase plan, a nudge, or a wait note. |
 
-## What better-oss will not do
+## What DOESN'T:
 
 | 🚫 It will not | Why you can trust that |
 |---|---|
@@ -251,7 +254,14 @@ Thank you to everyone who has shipped a change.
 [Code of Conduct](CODE_OF_CONDUCT.md), and report security problems through
 [SECURITY.md](SECURITY.md).
 
+## Acknowledgements
+
+- [CodePath.org](https://www.codepath.org/) for the core lessons and making this possible.
+- [Ayush Parikh](https://www.linkedin.com/in/a-parikh/) for teaching me and guiding me into the process.
+
 ## Sponsors
+
+[Anthropic](https://anthropic.com) - Providing [Claude Code](https://claude.com/claude-code) build credits
 
 better-oss is free, and the code stays open source under Apache-2.0. It has a
 single maintainer, and grading calls a paid model, so the project has real
