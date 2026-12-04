@@ -254,14 +254,32 @@ Thank you to everyone who has shipped a change.
 [Code of Conduct](CODE_OF_CONDUCT.md), and report security problems through
 [SECURITY.md](SECURITY.md).
 
-## Acknowledgements
+## Attribution and acknowledgements
 
-- [CodePath.org](https://www.codepath.org/) for the core lessons and making this possible.
-- [Ayush Parikh](https://www.linkedin.com/in/a-parikh/) for teaching me and guiding me into the process.
+* [CodePath.org](https://www.codepath.org/) for the AI course lessons, material and the pillar architecture provided.
+* [Ayush Parikh](https://www.linkedin.com/in/a-parikh/) for teaching and sharing great industry practices for open source contributions.
+
+The communities whose codes of conduct inspired ours are credited in the
+[Attribution section of the Code of Conduct](CODE_OF_CONDUCT.md#attribution).
 
 ## Sponsors
 
-[Anthropic](https://anthropic.com) - Providing [Claude Code](https://claude.com/claude-code) build credits
+<table>
+  <tr>
+    <td align="center" width="260">
+      <a href="https://anthropic.com">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/assets/sponsors/anthropic-dark.svg">
+          <img src="docs/assets/sponsors/anthropic-light.svg" width="48" height="48" alt="Anthropic logo">
+        </picture>
+        <br>
+        <b>Anthropic</b>
+      </a>
+      <br>
+      <sub>Providing <a href="https://claude.com/claude-code">Claude Code</a> credits.</sub>
+    </td>
+  </tr>
+</table>
 
 better-oss is free, and the code stays open source under Apache-2.0. It has a
 single maintainer, and grading calls a paid model, so the project has real
@@ -278,7 +296,7 @@ and sponsors never appear inside the tools' output.
 contributions flowing well (maintainers drowning in low-quality pull requests is
 the problem this tool attacks), and teams that build on Claude Code.
 
-There are no sponsors yet, so this spot is open. To start a conversation, open a
+Want your name here? To start a conversation, open a
 [discussion](https://github.com/mobeloper/better-oss/discussions/new?category=general).
 The most useful non-financial help is a pull request, a well-written issue, or a
 real case that a rubric graded wrongly.
