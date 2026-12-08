@@ -1,0 +1,35 @@
+{
+  "number": 7,
+  "title": "Add a small parser fix",
+  "url": "https://github.com/example-org/example-lib/pull/7",
+  "state": "OPEN",
+  "isDraft": false,
+  "author": {
+    "login": "contributor"
+  },
+  "baseRefName": "main",
+  "headRefName": "fix-parser",
+  "headRefOid": "abc123",
+  "mergeable": "MERGEABLE",
+  "mergeStateStatus": "CLEAN",
+  "reviewDecision": "",
+  "createdAt": "2026-11-01T00:00:00Z",
+  "updatedAt": "2026-11-01T00:00:00Z",
+  "closedAt": null,
+  "mergedAt": null,
+  "statusCheckRollup": [
+    {
+      "name": "CI",
+      "status": "COMPLETED",
+      "conclusion": "FAILURE"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "commits": [
+    {
+      "committedDate": "2026-11-01T00:00:00Z"
+    }
+  ],
+  "body": "A small parser fix."
+}
