@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Fixture-based tests for every pr-monitor state (no PR, nothing new, feedback,
+  stale branch, quiet, merged, closed), including checks that the monitor's
+  `gh` calls stay on its read-only allowlist.
 - A worked Go example search strategy in `examples/search-strategy-go.md`, with executable queries for Go infrastructure projects and ranking filters that use only search-result fields.
 - A clearer README: a logo and a one-sentence definition at the top, a "Why" and
   "Who it is for" section, a FAQ, separate paths for new and experienced
