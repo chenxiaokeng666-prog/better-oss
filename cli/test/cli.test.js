@@ -139,3 +139,38 @@ test('the repo contains no symlinks (they dangle on other machines and leak loca
   walk(REPO);
   assert.deepStrictEqual(found, []);
 });
+
+// Issue #8: doctor only checks prerequisites; it must not install or seed.
+test('doctor reports missing prerequisites, exits 1 and changes nothing', (t) => {
+  const root = tmp();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const home = path.join(root, 'never-created');
+  const r = cli(['doctor', '--home', home], { PATH: root });
+  assert.strictEqual(r.status, 1, r.stderr);
+  assert.match(r.stdout, /prerequisites:/);
+  assert.match(r.stdout, /MISSING\s+python3/);
+  assert.match(r.stdout, /doctor:.*nothing was changed/i);
+  assert.strictEqual(fs.existsSync(home), false, 'doctor never creates the home folder');
+});
+
+test('doctor exits 0 when every prerequisite is present, still changing nothing', (t) => {
+  const root = tmp();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const fake = '#!/bin/sh\nif [ "$1" = "-c" ]; then echo True; exit 0; fi\nexit 0\n';
+  for (const name of ['python3', 'git', 'gh', 'claude']) {
+    const file = path.join(root, name);
+    fs.writeFileSync(file, fake, { mode: 0o755 });
+  }
+  const home = path.join(root, 'never-created');
+  const r = cli(['doctor', '--home', home], { PATH: root });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(r.stdout, /all prerequisites are present/i);
+  assert.strictEqual(fs.existsSync(home), false, 'doctor never creates the home folder');
+});
+
+test('--help documents doctor as a read-only command', () => {
+  const r = cli(['--help']);
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Usage:\s*better-oss-cli\s*<init\|doctor>/);
+  assert.match(r.stdout, /doctor\s+only check/);
+});
