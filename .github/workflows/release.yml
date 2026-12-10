@@ -111,7 +111,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           npm install -g @anthropic-ai/claude-code
-          export CLAUDE_CONFIG_DIR="$(mktemp -d)"
+          CLAUDE_CONFIG_DIR="$(mktemp -d)"
+          export CLAUDE_CONFIG_DIR
           claude plugin install better-oss --marketplace mobeloper/better-oss
           claude plugin list | grep -q "better-oss"
 
