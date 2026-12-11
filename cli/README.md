@@ -34,6 +34,42 @@ are missing. It exits `0` when everything is present and `1` when something is
 missing. It never installs the plugin, copies files or edits settings — useful
 for setup instructions and CI images where you only want a diagnosis.
 
+With `--json`, `doctor` prints a single JSON object instead of the text report,
+with the same exit codes, so scripts and editors can read it:
+
+```sh
+npx better-oss-cli doctor --json
+```
+
+```json
+{"status": "ok", "checks": [
+  {"name": "python3", "status": "pass", "detail": "3.9 or newer"},
+  {"name": "git", "status": "pass", "detail": "reads your branch and diff"},
+  {"name": "gh", "status": "pass", "detail": "searches and reads GitHub"},
+  {"name": "claude", "status": "pass", "detail": "runs the model passes (Sonnet) and hosts the plugin"},
+  {"name": "gh login", "status": "pass", "detail": "gh is logged in"}
+]}
+```
+
+`status` is `"ok"` when every check passes and `"fail"` otherwise; each check
+has a `status` of `"pass"` or `"fail"` and a short human-readable `detail`.
+Without `--json` the text output is unchanged. Note that `gh login` only
+appears when `gh` itself is present; when `gh` is missing there is nothing to
+log in with.
+
+## Shell completion
+
+```sh
+npx better-oss-cli completion bash   # print bash completion, source it or
+                                     # copy it to /etc/bash_completion.d/
+npx better-oss-cli completion zsh    # print zsh completion, put it in a
+                                     # directory on your $fpath and run compinit
+```
+
+Completion covers the `init`, `doctor` and `completion` subcommands, their
+options, the `--scope` values (`user`, `project`, `local`) and the shells for
+`completion` (`bash`, `zsh`).
+
 ## Options
 
 | Option | |
@@ -44,6 +80,8 @@ for setup instructions and CI images where you only want a diagnosis.
 | `--dry-run` | show what would happen; change nothing |
 | `--scope <scope>` | plugin scope: `user` (default), `project` or `local` |
 | `--marketplace <src>` | where to install the plugin from (default `mobeloper/better-oss`; a git URL or local path also works) |
+| `--json` | with `doctor`: print the checks as JSON (`{"status", "checks": [{"name", "status", "detail"}]}`) instead of text; exit codes unchanged |
+| `completion <bash\|zsh>` | print shell completion output for bash or zsh |
 
 Without npm, run `/plugin install better-oss --marketplace mobeloper/better-oss`
 inside Claude Code, then `/better-oss:init` to copy the example files.
