@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `doctor --json` prints the prerequisite checks as one JSON object
+  (`{"status": "ok"|"fail", "checks": [{"name", "status": "pass"|"fail", "detail"}]}`),
+  with the same exit codes as the text report, so scripts and editors can read it.
+- `completion bash|zsh` prints shell completion output for bash and zsh,
+  covering the subcommands, their options, the `--scope` values and the shells.
 - A read-only `npx better-oss-cli doctor` command that checks prerequisites and
   exits non-zero when something is missing, without installing or copying anything.
 - Fixture-based tests for every pr-monitor state (no PR, nothing new, feedback,
