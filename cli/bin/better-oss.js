@@ -30,13 +30,16 @@ const PERSONAL_FILES = [
 
 const HELP = `better-oss-cli ${VERSION}
 
-Usage: better-oss-cli <init|doctor> [options]
+Usage: better-oss-cli <init|doctor|completion> [options]
 
 init installs the better-oss Claude Code plugin and copies the example files you
 are meant to make your own into your better-oss folder.
 
 doctor only checks the prerequisites, prints what is missing and exits 1 if any
 are missing. It never writes to disk, installs a plugin or copies files.
+
+completion prints shell completion output for bash or zsh, so you can type
+subcommands and options faster: better-oss-cli completion bash
 
 Options:
   --home <dir>          your better-oss folder
@@ -47,6 +50,7 @@ Options:
   --scope <scope>       plugin scope: user (default), project, or local
   --marketplace <src>   where to install the plugin from
                         (default: ${DEFAULT_MARKETPLACE}; a git URL or local path also works)
+  --json                with doctor: print the checks as JSON instead of text
   -v, --version         print the version
   -h, --help            print this help
 `;
@@ -59,10 +63,12 @@ function fail(message, code = 2) {
 function parseArgs(argv) {
   const opts = {
     command: null,
+    shell: null,
     home: null,
     plugin: true,
     force: false,
     dryRun: false,
+    json: false,
     scope: 'user',
     marketplace: DEFAULT_MARKETPLACE,
   };
@@ -95,17 +101,27 @@ function parseArgs(argv) {
       opts.force = true;
     } else if (a === '--dry-run') {
       opts.dryRun = true;
+    } else if (a === '--json') {
+      opts.json = true;
     } else if (a.startsWith('-')) {
       fail(`unknown option ${a} (see --help)`);
     } else if (opts.command === null) {
       opts.command = a;
+    } else if (opts.command === 'completion' && opts.shell === null) {
+      opts.shell = a;
     } else {
       fail(`unexpected argument ${a} (see --help)`);
     }
   }
   if (opts.command === null) opts.command = 'init';
-  if (!['init', 'doctor'].includes(opts.command)) {
-    fail(`unknown command ${opts.command} (use init or doctor; see --help)`);
+  if (!['init', 'doctor', 'completion'].includes(opts.command)) {
+    fail(`unknown command ${opts.command} (use init, doctor or completion; see --help)`);
+  }
+  if (opts.command === 'completion') {
+    if (opts.shell === null) fail('completion needs a shell: bash or zsh (see --help)');
+    if (!['bash', 'zsh'].includes(opts.shell)) {
+      fail(`completion only supports bash or zsh, not ${opts.shell} (see --help)`);
+    }
   }
   return opts;
 }
@@ -146,17 +162,18 @@ function hasProgram(cmd) {
   return !r.error && r.status === 0;
 }
 
-// Returns { missing: string[], claudeMissing: boolean }; prints one line each.
-function checkPrerequisites() {
-  const missing = [];
-  console.log('prerequisites:');
+// One check per prerequisite. `status` is 'pass' or 'fail'; `detail` is a
+// short human-readable note. `text` is the line the text output prints for
+// the check (kept so the text output never changes shape); the JSON output
+// carries only name, status and detail.
+function runChecks() {
+  const checks = [];
 
   const py = run('python3', ['-c', 'import sys; print(sys.version_info >= (3, 9))']);
   if (!py.error && py.status === 0 && py.stdout.trim() === 'True') {
-    console.log('  ok       python3 (3.9 or newer)');
+    checks.push({ name: 'python3', status: 'pass', detail: '3.9 or newer', text: 'python3 (3.9 or newer)' });
   } else {
-    console.log('  MISSING  python3 3.9 or newer: the hooks and tools run on it');
-    missing.push('python3');
+    checks.push({ name: 'python3', status: 'fail', detail: '3.9 or newer is required: the hooks and tools run on it', text: 'python3 3.9 or newer: the hooks and tools run on it' });
   }
   for (const [cmd, why] of [
     ['git', 'reads your branch and diff'],
@@ -164,21 +181,30 @@ function checkPrerequisites() {
     ['claude', 'runs the model passes (Sonnet) and hosts the plugin'],
   ]) {
     if (hasProgram(cmd)) {
-      console.log(`  ok       ${cmd}`);
+      checks.push({ name: cmd, status: 'pass', detail: why, text: cmd });
     } else {
-      console.log(`  MISSING  ${cmd}: ${why}`);
-      missing.push(cmd);
+      checks.push({ name: cmd, status: 'fail', detail: `missing: ${why}`, text: `${cmd}: ${why}` });
     }
   }
-  if (!missing.includes('gh')) {
+  if (checks.find((c) => c.name === 'gh').status === 'pass') {
     const auth = run('gh', ['auth', 'status']);
     if (!auth.error && auth.status === 0) {
-      console.log('  ok       gh is logged in');
+      checks.push({ name: 'gh login', status: 'pass', detail: 'gh is logged in', text: 'gh is logged in' });
     } else {
-      console.log('  MISSING  gh login: run `gh auth login`');
-      missing.push('gh login');
+      checks.push({ name: 'gh login', status: 'fail', detail: 'not logged in: run `gh auth login`', text: 'gh login: run `gh auth login`' });
     }
   }
+  return checks;
+}
+
+// Prints one line per check, in the long-standing text shape.
+function checkPrerequisites() {
+  const checks = runChecks();
+  console.log('prerequisites:');
+  for (const check of checks) {
+    console.log(check.status === 'pass' ? `  ok       ${check.text}` : `  MISSING  ${check.text}`);
+  }
+  const missing = checks.filter((c) => c.status === 'fail').map((c) => c.name);
   return { missing, claudeMissing: missing.includes('claude') };
 }
 
@@ -275,7 +301,16 @@ function init(opts) {
 }
 
 // Read-only diagnosis: no plugin install, no file creation, no settings edits.
-function doctor() {
+// With --json, prints one JSON object and nothing else:
+//   {"status": "ok"|"fail", "checks": [{"name", "status": "pass"|"fail", "detail"}]}
+// The exit code is unchanged: 0 when every check passes, 1 otherwise.
+function doctor(opts) {
+  if (opts.json) {
+    const checks = runChecks().map(({ name, status, detail }) => ({ name, status, detail }));
+    const status = checks.every((c) => c.status === 'pass') ? 'ok' : 'fail';
+    console.log(JSON.stringify({ status, checks }));
+    return status === 'ok' ? 0 : 1;
+  }
   const { missing } = checkPrerequisites();
   console.log('');
   if (missing.length) {
@@ -287,7 +322,83 @@ function doctor() {
   return 0;
 }
 
+const COMPLETIONS = {
+  bash: `# bash completion for better-oss-cli
+# Source this file from ~/.bashrc, or copy it to /etc/bash_completion.d/better-oss-cli
+_better_oss_cli() {
+  local cur prev
+  COMPREPLY=()
+  cur="\${COMP_WORDS[COMP_CWORD]}"
+  prev="\${COMP_WORDS[COMP_CWORD-1]}"
+  local commands="init doctor completion"
+  local options="--home --no-plugin --force --dry-run --scope --marketplace --json -v --version -h --help"
+  if [[ \${COMP_CWORD} -eq 1 ]]; then
+    COMPREPLY=( $(compgen -W "\${commands}" -- "\${cur}") )
+    return 0
+  fi
+  case "\${prev}" in
+    --scope) COMPREPLY=( $(compgen -W "user project local" -- "\${cur}") ); return 0 ;;
+    --home|--marketplace) COMPREPLY=( $(compgen -f -- "\${cur}") ); return 0 ;;
+    completion) COMPREPLY=( $(compgen -W "bash zsh" -- "\${cur}") ); return 0 ;;
+  esac
+  COMPREPLY=( $(compgen -W "\${options}" -- "\${cur}") )
+}
+complete -F _better_oss_cli better-oss-cli
+`,
+  zsh: `#compdef better-oss-cli
+# zsh completion for better-oss-cli
+# Put this file in a directory on your $fpath (for example ~/.zsh/completions)
+# and run \`compinit\`.
+_better_oss_cli() {
+  local -a commands
+  commands=(
+    'init:install the plugin and copy the example files'
+    'doctor:check the prerequisites without changing anything'
+    'completion:print shell completion output'
+  )
+  _arguments -C \\
+    '1: :->command' \\
+    '*:: :->args' \\
+    && return
+  case $state in
+    command) _describe 'command' commands ;;
+    args)
+      case $words[2] in
+        init)
+          _arguments \\
+            '--home[your better-oss folder]:dir:_files -/' \\
+            '--no-plugin[only copy the example files]' \\
+            '--force[overwrite your files with the shipped examples]' \\
+            '--dry-run[show what would happen; change nothing]' \\
+            '--scope[plugin scope]:scope:(user project local)' \\
+            '--marketplace[where to install the plugin from]:source:_files' \\
+            '(-v --version)'{-v,--version}'[print the version]' \\
+            '(-h --help)'{-h,--help}'[print this help]' ;;
+        doctor)
+          _arguments \\
+            '--home[your better-oss folder]:dir:_files -/' \\
+            '--json[print the checks as JSON instead of text]' \\
+            '(-v --version)'{-v,--version}'[print the version]' \\
+            '(-h --help)'{-h,--help}'[print this help]' ;;
+        completion) _arguments '1:shell:(bash zsh)' ;;
+      esac ;;
+  esac
+}
+_better_oss_cli
+`,
+};
+
+// Prints the completion script for the requested shell, to stdout.
+// Synchronous write: callers redirect this into a file, and process.exit
+// in the main dispatch would otherwise cut a piped write short.
+function completion(opts) {
+  fs.writeSync(1, COMPLETIONS[opts.shell]);
+  return 0;
+}
+
 process.exit((() => {
   const opts = parseArgs(process.argv.slice(2));
-  return opts.command === 'doctor' ? doctor(opts) : init(opts);
+  if (opts.command === 'doctor') return doctor(opts);
+  if (opts.command === 'completion') return completion(opts);
+  return init(opts);
 })());
