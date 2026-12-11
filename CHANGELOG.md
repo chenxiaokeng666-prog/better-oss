@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A read-only `npx better-oss-cli doctor` command that checks prerequisites and
+  exits non-zero when something is missing, without installing or copying anything.
 - Fixture-based tests for every pr-monitor state (no PR, nothing new, feedback,
   stale branch, quiet, merged, closed), including checks that the monitor's
   `gh` calls stay on its read-only allowlist.

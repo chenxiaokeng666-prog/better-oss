@@ -30,10 +30,13 @@ const PERSONAL_FILES = [
 
 const HELP = `better-oss-cli ${VERSION}
 
-Usage: better-oss-cli init [options]
+Usage: better-oss-cli <init|doctor> [options]
 
-Installs the better-oss Claude Code plugin and copies the example files you
+init installs the better-oss Claude Code plugin and copies the example files you
 are meant to make your own into your better-oss folder.
+
+doctor only checks the prerequisites, prints what is missing and exits 1 if any
+are missing. It never writes to disk, installs a plugin or copies files.
 
 Options:
   --home <dir>          your better-oss folder
@@ -101,8 +104,8 @@ function parseArgs(argv) {
     }
   }
   if (opts.command === null) opts.command = 'init';
-  if (opts.command !== 'init') {
-    fail(`unknown command ${opts.command} (the only command is init; see --help)`);
+  if (!['init', 'doctor'].includes(opts.command)) {
+    fail(`unknown command ${opts.command} (use init or doctor; see --help)`);
   }
   return opts;
 }
@@ -271,4 +274,20 @@ function init(opts) {
   return failed ? 1 : 0;
 }
 
-process.exit(init(parseArgs(process.argv.slice(2))));
+// Read-only diagnosis: no plugin install, no file creation, no settings edits.
+function doctor() {
+  const { missing } = checkPrerequisites();
+  console.log('');
+  if (missing.length) {
+    console.log(`doctor: ${missing.length} prerequisite(s) missing: ${missing.join(', ')}`);
+    console.log('doctor: fix them, then run this command again. Nothing was changed.');
+    return 1;
+  }
+  console.log('doctor: all prerequisites are present. Nothing was changed.');
+  return 0;
+}
+
+process.exit((() => {
+  const opts = parseArgs(process.argv.slice(2));
+  return opts.command === 'doctor' ? doctor(opts) : init(opts);
+})());

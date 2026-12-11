@@ -23,6 +23,17 @@ It never edits your Claude Code `settings.json`. If an older, hand-installed
 copy of the voice-guard or ship-gate hook is registered there, it warns you,
 because the plugin brings its own copies and each guard would run twice.
 
+## Check prerequisites only
+
+```sh
+npx better-oss-cli doctor
+```
+
+`doctor` runs the same prerequisite checks as `init` and prints which programs
+are missing. It exits `0` when everything is present and `1` when something is
+missing. It never installs the plugin, copies files or edits settings — useful
+for setup instructions and CI images where you only want a diagnosis.
+
 ## Options
 
 | Option | |
