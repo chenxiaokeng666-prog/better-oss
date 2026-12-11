@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows
   stale branch, quiet, merged, closed), including checks that the monitor's
   `gh` calls stay on its read-only allowlist.
 - A worked Go example search strategy in `examples/search-strategy-go.md`, with executable queries for Go infrastructure projects and ranking filters that use only search-result fields.
+- A Rust example fit-profile pack in `defaults/fit-profile-rust.md` and `defaults/search-strategy-rust.md`, with executable queries for mid-size Rust libraries and tools and ranking filters that use only search-result fields; the pack documents the ecosystem's real labels (`C-bug`, `E-easy`, `E-help-wanted` versus plain `bug`, `good first issue`, `help wanted`).
 - A clearer README: a logo and a one-sentence definition at the top, a "Why" and
   "Who it is for" section, a FAQ, separate paths for new and experienced
   contributors, live repository badges, a "What better-oss will not do" section, a
