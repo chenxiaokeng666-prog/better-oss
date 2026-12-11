@@ -34,8 +34,8 @@ and hold every draft to a written rubric before it goes out.<br>
 </div>
 
 > [!NOTE]
-> better-oss is an independent open-source project. It is not affiliated with,
-> endorsed by or sponsored by Anthropic. Claude and Claude Code are named only
+> better-oss is an independent open-source project. It is not affiliated with or
+> endorsed by Anthropic. Claude and Claude Code are named only
 > to describe the tool it plugs into.
 
 <table align="center">
