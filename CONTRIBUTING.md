@@ -43,6 +43,14 @@ pre-commit run --all-files  # or check the whole tree now
 
 The hooks run `ruff`, the personal-data and symlink check, and `pytest`.
 
+GitHub Actions workflows are also linted in CI with `actionlint` (installed via
+`actionlint-py`). Run it locally before changing `.github/workflows/`:
+
+```sh
+python3 -m pip install actionlint-py
+actionlint
+```
+
 ## What must not go in a contribution
 
 Everything you add here is public and permanent, and the people who install
